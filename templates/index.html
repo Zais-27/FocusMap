@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - FocusMap</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+    <nav>
+        <a href="{{ url_for('home') }}">FocusMap</a>
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('all_sessions') }}">All Sessions</a>
+        <a href="{{ url_for('add_session') }}" class="btn">
+            + Log Session
+        </a>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+        <div class="page-header">
+            <h1>Your Study Dashboard</h1>
+            <p>Understand your study habits and discover patterns.</p>
+        </div>
+
+    <h1>FocusMap</h1>
+
+    <h2>Understand how you study best.</h2>
+
+    <p>
+        Track your study sessions and discover
+        patterns in your productivity.
+    </p>
+
+    <section>
+
+        <h2>Study Overview</h2>
+
+        <section class="stats-grid">
+
+            <div class="card">
+                <div class="stat-label">Total Study Time</div>
+                <div class="stat-value">{{ total_hours }} h</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-label">Average Focus</div>
+                <div class="stat-value">{{ average_focus }}/10</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-label">Total Sessions</div>
+                <div class="stat-value">{{ total_sessions }}</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-label">Average Difficulty</div>
+                <div class="stat-value">{{ average_difficulty }}/10</div>
+            </div>
+
+        </section>
+
+    </section>
+
+    <hr>
+
+    <section class="dashboard-section">
+
+        <h2>Subject Analytics</h2>
+
+        <div class="card table-wrapper">
+
+            {% if subject_stats %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Sessions</th>
+                        <th>Study Time</th>
+                        <th>Avg Focus</th>
+                        <th>Avg Difficulty</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for subject in subject_stats %}
+                    <tr>
+                        <td><strong>{{ subject["subject"] }}</strong></td>
+                        <td>{{ subject["session_count"] }}</td>
+                        <td>{{ subject["total_hours"] }} h</td>
+                        <td>{{ subject["average_focus"] }}/10</td>
+                        <td>{{ subject["average_difficulty"] }}/10</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if best_subject %}
+            <div class="highlight-box">
+                <strong>Highest Average Focus:</strong>
+                {{ best_subject["subject"] }}
+                — {{ best_subject["average_focus"] }}/10
+            </div>
+            {% endif %}
+
+            {% else %}
+            <p class="empty-state">No study sessions recorded yet.</p>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section>
+
+        <h2>Study Analytics</h2>
+
+        <section class="charts-grid">
+
+            <div class="card chart-card">
+
+                <h3>Study Time by Subject</h3>
+
+                <div class="chart-container">
+                    <canvas id="studyTimeChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="card chart-card">
+
+                <h3>Average Focus by Subject</h3>
+
+                <div class="chart-container">
+                    <canvas id="focusChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+    </section>
+
+    <hr>
+    <section class="dashboard-section">
+
+        <h2>Productivity Insights</h2>
+
+        {% if insights["enough_data"] %}
+
+        <div class="insights-grid">
+
+            <div class="card">
+                <div class="insight-title">Best Study Time</div>
+
+                {% if insights["best_time"] %}
+                    <div class="insight-value">
+                        {{ insights["best_time"]["name"] }}
+                    </div>
+                    <p class="muted">
+                        Avg Focus:
+                        {{ insights["best_time"]["average_focus"] }}/10
+                        · {{ insights["best_time"]["count"] }} sessions
+                    </p>
+                {% else %}
+                    <p class="muted">Not enough data.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="insight-title">Best Study Method</div>
+
+                {% if insights["best_method"] %}
+                    <div class="insight-value">
+                        {{ insights["best_method"]["name"] }}
+                    </div>
+                    <p class="muted">
+                        Avg Focus:
+                        {{ insights["best_method"]["average_focus"] }}/10
+                        · {{ insights["best_method"]["count"] }} sessions
+                    </p>
+                {% else %}
+                    <p class="muted">Not enough data.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="insight-title">Sleep vs Focus</div>
+
+                {% if insights["best_sleep"] %}
+                    <div class="insight-value">
+                        {{ insights["best_sleep"]["name"] }}
+                    </div>
+                    <p class="muted">
+                        Avg Focus:
+                        {{ insights["best_sleep"]["average_focus"] }}/10
+                        · {{ insights["best_sleep"]["count"] }} sessions
+                    </p>
+                {% else %}
+                    <p class="muted">Not enough data.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="insight-title">Session Duration</div>
+
+                {% if insights["best_duration"] %}
+                    <div class="insight-value">
+                        {{ insights["best_duration"]["name"] }}
+                    </div>
+                    <p class="muted">
+                        Avg Focus:
+                        {{ insights["best_duration"]["average_focus"] }}/10
+                        · {{ insights["best_duration"]["count"] }} sessions
+                    </p>
+                {% else %}
+                    <p class="muted">Not enough data.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="card">
+            <p class="muted">
+                Add at least 10 study sessions to unlock
+                personalized productivity insights.
+            </p>
+        </div>
+
+        {% endif %}
+
+        <p class="muted insight-disclaimer">
+            Insights show patterns in self-reported data,
+            not proven cause-and-effect relationships.
+        </p>
+
+    </section>
+
+    <hr>
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Recent Sessions</h2>
+
+            <a href="{{ url_for('all_sessions') }}"
+            class="btn btn-secondary">
+                View All
+            </a>
+        </div>
+
+        {% if sessions %}
+
+            {% for session in sessions %}
+
+            <div class="session-card">
+
+                <h3>{{ session["subject"] }}</h3>
+
+                <p>
+                    Duration: {{ session["duration"] }} minutes
+                    · Focus: {{ session["focus"] }}/10
+                </p>
+
+                <p>
+                    Method: {{ session["method"] }}
+                    · Time: {{ session["session_time"] }}
+                </p>
+
+                <div class="session-actions">
+
+                    <a
+                        href="{{ url_for('edit_session', session_id=session['id']) }}"
+                        class="btn btn-secondary">
+                        Edit
+                    </a>
+
+                    <form
+                        action="{{ url_for('delete_session', session_id=session['id']) }}"
+                        method="POST"
+                        onsubmit="return confirm('Are you sure you want to delete this session? This action cannot be undone.');">
+
+                        <button type="submit" class="btn btn-danger">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="card empty-dashboard">
+
+                <h3>No study sessions yet</h3>
+
+                <p class="muted">
+                    Start tracking your study habits to unlock
+                    statistics, charts, and productivity insights.
+                </p>
+
+                <a href="{{ url_for('add_session') }}" class="btn">
+                    + Log Your First Session
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+    <script>
+
+        const labels = {{ chart_labels | tojson }};
+        const studyHours = {{ chart_hours | tojson }};
+        const focusScores = {{ chart_focus | tojson }};
+
+        const studyTimeCanvas = document.getElementById("studyTimeChart");
+
+        new Chart(studyTimeCanvas, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Study Hours",
+                    data: studyHours,
+                    backgroundColor: "rgba(79, 70, 229, 0.7)",
+                    borderColor: "rgba(79, 70, 229, 1)",
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        const focusCanvas = document.getElementById("focusChart");
+
+        new Chart(focusCanvas, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Average Focus",
+                    data: focusScores,
+                    backgroundColor: "rgba(16, 185, 129, 0.7)",
+                    borderColor: "rgba(16, 185, 129, 1)",
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10
+                    }
+                }
+            }
+        });
+
+    </script>
+    </main>
+</body>
+
+</html>

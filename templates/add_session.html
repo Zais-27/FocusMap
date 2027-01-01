@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Log Session - FocusMap</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+    <nav>
+        <a href="{{ url_for('home') }}">FocusMap</a>
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('all_sessions') }}">All Sessions</a>
+    </nav>
+
+    <main class="container">
+
+        <div class="form-card">
+
+            <div class="page-header">
+                <h1>Log Study Session</h1>
+                <p>Record your study activity and focus level.</p>
+            </div>
+
+            <div class="card">
+
+                {% if errors %}
+                <div class="error-box">
+                    <strong>Please fix the following errors:</strong>
+                    <ul>
+                        {% for error in errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input
+                            type="text"
+                            id="subject"
+                            name="subject"
+                            maxlength="100"
+                            value="{{ form_data.get('subject', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Duration (minutes)</label>
+                        <input
+                            type="number"
+                            id="duration"
+                            name="duration"
+                            min="1"
+                            max="1440"
+                            value="{{ form_data.get('duration', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="focus">Focus (1–10)</label>
+                        <input
+                            type="number"
+                            id="focus"
+                            name="focus"
+                            min="1"
+                            max="10"
+                            value="{{ form_data.get('focus', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="difficulty">Difficulty (1–10)</label>
+                        <input
+                            type="number"
+                            id="difficulty"
+                            name="difficulty"
+                            min="1"
+                            max="10"
+                            value="{{ form_data.get('difficulty', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sleep">Sleep (hours)</label>
+                        <input
+                            type="number"
+                            id="sleep"
+                            name="sleep"
+                            min="0"
+                            max="24"
+                            step="0.5"
+                            value="{{ form_data.get('sleep', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="method">Study Method</label>
+
+                        <select id="method" name="method" required>
+                            <option value="">Select a method</option>
+
+                            {% for method in [
+                                'Practice Problems',
+                                'Reading',
+                                'Watching Videos',
+                                'Flashcards',
+                                'Notes'
+                            ] %}
+
+                            <option value="{{ method }}"
+                                {% if form_data.get('method', '') == method %}
+                                selected
+                                {% endif %}>
+                                {{ method }}
+                            </option>
+
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="session_time">Session Time</label>
+
+                        <input
+                            type="time"
+                            id="session_time"
+                            name="session_time"
+                            value="{{ form_data.get('session_time', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn">
+                        Save Session
+                    </button>
+
+                    <a href="{{ url_for('home') }}"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
